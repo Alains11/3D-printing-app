@@ -27,3 +27,11 @@ Open the local URL printed by Vite. To create a production build:
 ```sh
 npm run build
 ```
+
+## Development
+
+```sh
+npm install
+npm test        # vitest unit tests
+pre-commit install  # optional: run hooks on commit
+```

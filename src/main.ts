@@ -4,26 +4,13 @@ import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
 import "./style.css";
-
-type PrinterProfile = {
-  label: string;
-  x: number;
-  y: number;
-  z: number;
-};
-
-const standardPrinter: PrinterProfile = {
-  label: "Standard · 220 × 220 × 250 mm",
-  x: 220,
-  y: 250,
-  z: 220,
-};
-
-const printers: Record<string, PrinterProfile> = {
-  standard: standardPrinter,
-  compact: { label: "Compact · 180 × 180 × 180 mm", x: 180, y: 180, z: 180 },
-  large: { label: "Large · 300 × 300 × 400 mm", x: 300, y: 400, z: 300 },
-};
+import {
+  fitsInPrinter,
+  formatDimension,
+  printers,
+  standardPrinter,
+  type PrinterProfile,
+} from "./printMath";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("App mount point #app was not found.");
@@ -352,10 +339,6 @@ function getSurfaceAreaAndTriangles(): { area: number; triangles: number } {
   return { area, triangles };
 }
 
-function formatDimension(value: number): string {
-  return Math.max(0, value).toFixed(1);
-}
-
 function updateDimensions(): void {
   const bounds = getModelBounds();
   if (bounds.isEmpty()) return;
@@ -375,7 +358,7 @@ function updateModelStatus(): void {
   const size = getModelBounds().getSize(new THREE.Vector3());
   const select = document.querySelector<HTMLSelectElement>("#printer-select");
   const profile = printers[select?.value ?? "standard"] ?? standardPrinter;
-  const fits = size.x <= profile.x && size.y <= profile.y && size.z <= profile.z;
+  const fits = fitsInPrinter(size, profile);
   const fitCheck = document.querySelector<HTMLDivElement>("#fit-check");
   const footerLed = document.querySelector<HTMLSpanElement>(".footer-led");
   const checkIcon = fitCheck?.querySelector<HTMLSpanElement>(".check-icon");
